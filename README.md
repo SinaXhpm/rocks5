@@ -25,8 +25,8 @@
   <a href="#faq">FAQ</a>
 </p>
 
-**rocks5** is a SOCKS5 proxy server for Linux, macOS, FreeBSD and Windows. Point any app that can use a proxy
-at it: a web browser, Telegram, curl, git, a game. rocks5 checks the login, applies your rules, moves the data
+**rocks5** is a SOCKS5 proxy server for Linux servers, with [experimental support](#platforms) for macOS,
+FreeBSD and Windows. Point any app that can use a proxy at it: a web browser, Telegram, curl, git, a game. rocks5 checks the login, applies your rules, moves the data
 and counts every byte. Each user can have their own password, quota, speed and end date.
 
 <picture>
@@ -458,19 +458,22 @@ cargo run --release -p rocks5-core --example open_proxy -- 127.0.0.1:1080
 
 | | Linux | macOS, FreeBSD | Windows |
 |---|---|---|---|
+| Status | **main system, fully tested** | experimental | experimental |
 | SOCKS5, SOCKS4a, HTTP, UDP, accounts, rules | yes | yes | yes |
 | Zero-copy relay | yes | no | no |
 | `status`, `reload`, `upgrade` | yes | yes | no: restart instead |
 | systemd unit | yes | | |
 
-The tests run on Linux, macOS and Windows. FreeBSD is checked by the compiler, but its tests have not run on a
-real FreeBSD system yet.
+Every push is built and checked with Clippy on Linux, macOS, Windows and FreeBSD, and the tests run on Linux,
+macOS and Windows. On Linux all of them pass. On macOS and Windows a few still fail: UDP packets above the
+system's size limit, file locking in the traffic journal on Windows, and tests that assume Linux's network
+behaviour. Until those are fixed, use macOS and Windows for trying rocks5 out, not for production.
 
 ## Quality and tests
 
 - **229 tests**: the message formats, the engine, whole sessions over real sockets, and the program as people run
-  it, with upgrades in the middle of traffic and crashes. GitHub Actions runs them on Linux, macOS and Windows,
-  and checks the oldest supported Rust, 1.95.
+  it, with upgrades in the middle of traffic and crashes. GitHub Actions runs them on every push, and checks the
+  oldest supported Rust, 1.95. All pass on Linux; see [Platforms](#platforms) for macOS and Windows.
 - **Fuzzing** of the message parsers, the HTTP proxy, whole sessions and the client ([`fuzz/`](fuzz)), also in
   every CI run.
 - **A soak test** against the real program: a minute of mixed load with broken clients. In our run it carried
