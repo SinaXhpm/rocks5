@@ -255,7 +255,6 @@ impl Server {
     }
 
     /// Reads only the accounts again.
-    #[cfg_attr(not(unix), expect(dead_code))]
     pub(crate) fn reload_accounts(&self) -> Result<String, String> {
         let count = self.store.reload().map_err(|e| format!("{}: {e}", self.config().users.display()))?;
         info!("read {count} accounts");

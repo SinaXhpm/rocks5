@@ -164,7 +164,6 @@ mod tests {
 
     #[tokio::test]
     async fn accepted_connections_have_the_options() {
-        let tcp = TcpOptions::default();
         let mut listener = Listener::bind(loopback(), &ListenOptions::default()).unwrap();
         let client = TcpStream::connect(listener.local_addr().unwrap()).await.unwrap();
         let (accepted, peer) = listener.accept().await.unwrap();
@@ -174,6 +173,7 @@ mod tests {
         assert!(socket.keepalive().unwrap());
         #[cfg(target_os = "linux")]
         {
+            let tcp = TcpOptions::default();
             let keepalive = tcp.keepalive.unwrap();
             assert_eq!(socket.tcp_keepalive_time().unwrap(), keepalive.idle);
             assert_eq!(socket.tcp_keepalive_interval().unwrap(), keepalive.interval);

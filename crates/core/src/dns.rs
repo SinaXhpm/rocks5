@@ -336,9 +336,17 @@ mod tests {
 
     /// A server that answers on UDP and TCP with whatever `say` returns, or not at all.
     async fn server(say: impl Fn(&[u8], bool) -> Option<Vec<u8>> + Send + Sync + 'static) -> SocketAddr {
-        let udp = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        // One port for both. Something else may hold that number for TCP already; then take another one.
+        let mut tries = 0;
+        let (udp, tcp) = loop {
+            let udp = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+            match TcpListener::bind(udp.local_addr().unwrap()).await {
+                Ok(tcp) => break (udp, tcp),
+                Err(e) if e.kind() == io::ErrorKind::AddrInUse && tries < 100 => tries += 1,
+                Err(e) => panic!("{e}"),
+            }
+        };
         let addr = udp.local_addr().unwrap();
-        let tcp = TcpListener::bind(addr).await.unwrap();
         tokio::spawn(async move {
             let mut buf = [0; 2048];
             loop {

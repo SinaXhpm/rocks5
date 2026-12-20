@@ -130,10 +130,17 @@ fn serve(mut stream: TcpStream) {
     }
 }
 
-/// Reads without copying the data to this program, so that the generator costs as little as possible.
+/// How [`swallow`] reads. On Linux the data is not even copied to this program, so that the generator costs as
+/// little as possible.
+#[cfg(any(target_os = "linux", target_os = "android"))]
+const DISCARD: RecvFlags = RecvFlags::TRUNC;
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+const DISCARD: RecvFlags = RecvFlags::empty();
+
+/// Reads everything that comes, and counts it.
 fn swallow(stream: &TcpStream, count: Option<(&AtomicU64, &AtomicBool)>) {
     let mut buf = vec![0; 1 << 20];
-    while let Ok((_, n @ 1..)) = recv(stream, &mut buf[..], RecvFlags::TRUNC) {
+    while let Ok((_, n @ 1..)) = recv(stream, &mut buf[..], DISCARD) {
         if let Some((total, going)) = count {
             total.fetch_add(n as u64, Relaxed);
             if !going.load(Relaxed) {

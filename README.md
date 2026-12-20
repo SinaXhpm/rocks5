@@ -463,6 +463,9 @@ cargo run --release -p rocks5-core --example open_proxy -- 127.0.0.1:1080
 | `status`, `reload`, `upgrade` | yes | yes | no: restart instead |
 | systemd unit | yes | | |
 
+The tests run on Linux, macOS and Windows. FreeBSD is checked by the compiler, but its tests have not run on a
+real FreeBSD system yet.
+
 ## Quality and tests
 
 - **229 tests**: the message formats, the engine, whole sessions over real sockets, and the program as people run

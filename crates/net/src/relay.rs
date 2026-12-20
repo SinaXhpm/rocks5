@@ -263,7 +263,6 @@ pub fn cut_off<S: Stream + ?Sized>(stream: &S) {
 struct Pump<'g, G: Gate + ?Sized> {
     gate: &'g G,
     way: Way,
-    #[cfg_attr(not(any(target_os = "linux", target_os = "android")), expect(dead_code))]
     splice: bool,
     /// Read, but not yet handed over: `held[sent..]`.
     held: Vec<u8>,

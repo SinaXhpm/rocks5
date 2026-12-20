@@ -18,7 +18,13 @@ jobs:
       - run: rustup toolchain install stable --profile minimal -c clippy -c rustfmt && rustup default stable
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+      - run: cargo test --workspace --no-fail-fast
+  freebsd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal -c clippy -t x86_64-unknown-freebsd && rustup default stable
+      - run: cargo clippy --workspace --all-targets --target x86_64-unknown-freebsd -- -D warnings
   oldest-rust:
     runs-on: ubuntu-latest
     steps:
