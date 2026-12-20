@@ -1,0 +1,30 @@
+[package]
+name = "rocks5-net"
+description = "Sockets and the data relay of rocks5: listeners, outgoing connections, zero-copy on Linux, no unsafe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+categories.workspace = true
+keywords = ["proxy", "relay", "splice", "tcp", "tokio"]
+
+[dependencies]
+tokio = { workspace = true, features = ["net", "time", "io-util", "rt"] }
+socket2.workspace = true
+if-addrs.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix = { workspace = true, features = ["process"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies]
+rustix = { workspace = true, features = ["pipe", "process"] }
+nix = { version = "0.31", default-features = false, features = ["net"] }
+
+[dev-dependencies]
+socket2.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "test-util"] }
+
+[lints]
+workspace = true

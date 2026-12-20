@@ -1,0 +1,48 @@
+# systemd unit. Put the program in /usr/local/bin. Then, as root:
+#   useradd --system --user-group rocks5
+#   install -d -g rocks5 -m 750 /etc/rocks5
+#   cd /etc/rocks5 && rocks5 init alice
+# Add this line at the top of rocks5.toml, below the version:
+#   state = "/var/lib/rocks5"
+# and run:  systemctl enable --now rocks5
+# The settings belong to root, and the server's user may only read them. `rocks5 user`, run by root, keeps it so.
+[Unit]
+Description=rocks5 proxy server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+# After `rocks5 upgrade`, the new process reports itself as the main one.
+NotifyAccess=all
+ExecStart=/usr/local/bin/rocks5 serve --config /etc/rocks5/rocks5.toml
+ExecReload=/usr/local/bin/rocks5 reload --config /etc/rocks5/rocks5.toml
+Restart=on-failure
+RestartSec=2
+# Longer than limits.stop.
+TimeoutStopSec=30
+LimitNOFILE=1048576
+
+User=rocks5
+StateDirectory=rocks5
+StateDirectoryMode=0700
+# For ports below 1024. For `mark` in [out], add CAP_NET_ADMIN in both lines.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

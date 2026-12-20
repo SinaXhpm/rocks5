@@ -1,0 +1,60 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "bench"]
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/SinaXhpm/rocks5"
+authors = ["The rocks5 contributors"]
+categories = ["network-programming", "asynchronous"]
+keywords = ["socks5", "proxy", "socks", "tokio", "server"]
+
+[workspace.dependencies]
+rocks5-proto = { path = "crates/proto", version = "0.1.0" }
+rocks5-net = { path = "crates/net", version = "0.1.0" }
+rocks5-core = { path = "crates/core", version = "0.1.0" }
+rocks5-client = { path = "crates/client", version = "0.1.0" }
+rocks5-store = { path = "crates/store", version = "0.1.0" }
+tokio = { version = "1.45", default-features = false }
+socket2 = { version = "0.6", features = ["all"] }
+rustix = { version = "1.1", default-features = false, features = ["std"] }
+if-addrs = "0.16"
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+panic = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+# Without this, hashing a password takes a second, and the tests do it often.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+
+# Release speed with checks on: what the load and crash tests run against.
+[profile.checked]
+inherits = "release"
+lto = "thin"
+codegen-units = 16
+debug-assertions = true
+overflow-checks = true
+strip = "none"

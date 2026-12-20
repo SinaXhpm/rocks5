@@ -1,0 +1,34 @@
+[package]
+name = "rocks5"
+description = "A fast, safe SOCKS5, SOCKS4a and HTTP proxy server with accounts, quotas, rules and live upgrades"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "../../README.md"
+authors.workspace = true
+categories = ["network-programming", "command-line-utilities"]
+keywords.workspace = true
+
+[dependencies]
+rocks5-client.workspace = true
+rocks5-core.workspace = true
+rocks5-net.workspace = true
+rocks5-proto.workspace = true
+rocks5-store.workspace = true
+lexopt = "0.3"
+serde = { version = "1", features = ["derive"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "sync", "time"] }
+toml = { version = "0.9", default-features = false, features = ["parse", "serde", "std"] }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["ansi", "fmt", "json", "std"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { workspace = true, features = ["net", "process", "termios", "time"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "net"] }
+
+[lints]
+workspace = true

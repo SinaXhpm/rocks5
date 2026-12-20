@@ -1,0 +1,97 @@
+# Settings of rocks5. Check them with `rocks5 check`, put them in force with `rocks5 reload`.
+# Lines that start with # right before a word show the default, or an example.
+
+version = 1
+
+# Files, next to this one if the path does not start with /. Accounts are written by `rocks5 user`.
+#users = "users.toml"
+#state = "state"         # the traffic totals
+#control = "state/control.sock" # how `rocks5 status` and the other commands find the server
+#threads = 0             # 0: one per processor core
+#reveal_address = false  # tell clients from which address their connection leaves
+
+# Where clients connect. Add more blocks for more addresses.
+[[listen]]
+address = "0.0.0.0:1080"
+#protocols = ["socks5", "socks4", "http"]
+#login = true
+
+#[[listen]]
+#address = "[::]:1080"
+
+# Without a login, only for this machine. On a public address, such a proxy is found and abused within hours,
+# so there it also needs open_to_everyone = true.
+#[[listen]]
+#address = "127.0.0.1:1081"
+#login = false
+#open_to_everyone = false
+
+#[log]
+#level = "info"          # error, warn, info, debug
+#format = "text"         # or json
+#sessions = false        # a line for every session
+#targets = false         # with the target in it: think twice, it is your users' privacy
+
+#[limits]
+#connections = 10000     # default: what the system allows, 50000 at most. If it is full, silent clients have to go
+#handshake = "10s"       # for each message until the connection stands
+#connect = "10s"
+#idle = "125m"           # "0s" for never
+#half_closed = "60s"     # the same, when one side has finished
+#stalled = "3m"          # no answer to sent data, or a client that does not read; "0s" for what the system does
+#stop = "10s"            # how long sessions may go on after a stop
+#upgrade = "1h"          # and after an upgrade
+
+# Slows down password guessing.
+#[guard]
+#free = 10               # wrong logins per minute and address before it gets slow, 0 for no guard
+#delay = "500ms"
+#exempt = ["192.0.2.10"] # a relay all your clients come through
+
+# Closed unless a rule opens it: private networks, this server, the mail port.
+#[protect]
+#private = true
+#ports = [25]
+
+#[udp]
+#enabled = true
+#ports = "40000-40999"   # if a firewall has to know them
+#advertise = ["198.51.100.1"] # your public address, if the server is behind a NAT
+#idle = "5m"
+
+#[bind]
+#enabled = false
+#wait = "60s"
+#advertise = ["198.51.100.1"]
+
+#[dns]
+#servers = ["1.1.1.1", "9.9.9.9"] # default: the system's resolver
+#families = "both"       # ipv4, ipv6
+#names = 10000
+#timeout = "5s"
+
+# How connections leave this server.
+#[out]
+#prefer = "ipv6"
+#source_v4 = "198.51.100.1"
+#source_v6 = "2001:db8::1"
+#interface = "eth0"
+#mark = 1                # needs the right to do so, see contrib/rocks5.service
+#mss = 1360
+
+# Rules. The first that matches decides; what none matches is allowed.
+#[[rule]]
+#action = "deny"
+#to = ["ads.example", "*.ads.example", "198.18.0.0/15"]
+
+#[[rule]]
+#action = "allow"        # opens one private address for one group
+#groups = ["staff"]
+#to = ["10.0.0.5"]
+#ports = ["443", "8000-8010"]
+
+#[[rule]]
+#action = "deny"
+#users = ["guest"]
+#commands = ["udp"]
+#hours = { days = ["mon", "tue", "wed", "thu", "fri"], from = "09:00", until = "17:00", utc_offset = "+01:00" }

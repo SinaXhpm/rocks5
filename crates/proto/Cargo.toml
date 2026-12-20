@@ -1,0 +1,14 @@
+[package]
+name = "rocks5-proto"
+description = "Message formats of SOCKS5, SOCKS4/4a and HTTP proxies: no I/O, no allocation, no unsafe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+categories = ["network-programming", "parser-implementations", "no-std"]
+keywords = ["socks5", "socks4", "proxy", "parser", "no_std"]
+
+[lints]
+workspace = true

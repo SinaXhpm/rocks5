@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+<title id="title">Live upgrade timeline</title>
+<desc id="desc">Timeline: the old process serves every session until rocks5 upgrade. Then the new process holds the port and serves every new session, while the old one only finishes its open sessions, for one hour at most, and ends.</desc>
+<text x="24" y="32" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#efefef" text-anchor="start">Live upgrade: the new version takes over, and no session is cut</text>
+<text x="24" y="113" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#efefef" text-anchor="start">old process</text>
+<text x="24" y="131" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">version 0.1.0</text>
+<text x="24" y="197" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#efefef" text-anchor="start">new process</text>
+<text x="24" y="215" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">version 0.2.0</text>
+<text x="214" y="94" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">serves every session</text>
+<rect x="214" y="104" width="286" height="22" fill="#6e6e6e"/>
+<text x="510" y="94" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">only finishes its own open sessions (limits.upgrade, 1 h at most)</text>
+<path d="M502,104 h294 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-294 z" fill="#4b4b4b"/>
+<text x="808" y="120" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">ends</text>
+<circle cx="466" cy="199" r="5" fill="#338ced"/>
+<text x="456" y="204" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="end">starts, reads the settings</text>
+<path d="M471,199 H500" stroke="#338ced" stroke-width="2" stroke-dasharray="3 3"/>
+<text x="510" y="178" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">holds the port and serves every new session</text>
+<path d="M502,188 h430 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-430 z" fill="#338ced"/>
+<path d="M500,64 V222" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="500" y="58" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" fill="#efefef" text-anchor="middle">rocks5 upgrade</text>
+<text x="24" y="262" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">The listening port is handed over, so no new client is refused. While both run, they share</text>
+<text x="24" y="282" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">quotas and bans. If the new version does not start, the old one simply carries on.</text>
+</svg>

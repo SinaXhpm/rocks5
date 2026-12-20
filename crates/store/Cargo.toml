@@ -1,0 +1,29 @@
+[package]
+name = "rocks5-store"
+description = "Accounts and traffic totals of rocks5 in files: hashed passwords, crash-safe journal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+categories.workspace = true
+keywords.workspace = true
+
+[dependencies]
+rocks5-core.workspace = true
+argon2 = "0.6"
+getrandom = "0.4"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.11"
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
+toml = { version = "0.9", default-features = false, features = ["parse", "display", "serde", "std"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { workspace = true, features = ["fs"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

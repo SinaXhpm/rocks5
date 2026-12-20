@@ -1,0 +1,23 @@
+[package]
+name = "rocks5-client"
+description = "SOCKS5 client for any asynchronous stream: CONNECT and UDP, clear errors, no panics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+categories.workspace = true
+keywords = ["socks5", "proxy", "client", "tokio", "socks"]
+
+[dependencies]
+rocks5-proto.workspace = true
+tokio = { workspace = true, features = ["net", "io-util", "time"] }
+
+[dev-dependencies]
+rocks5-core.workspace = true
+rocks5-net.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+<title id="title">rocks5</title>
+<desc id="desc">rocks5: fast, safe SOCKS5 proxy server in Rust</desc>
+<rect width="1280" height="640" fill="#0d1117"/>
+<polygon points="103.6,355.6 137.2,264.4 190,322" fill="#519ced" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="137.2,264.4 214,216.4 190,322" fill="#84b9f3" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="214,216.4 271.6,302.8 190,322" fill="#6aabf1" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="214,216.4 305.2,240.4 271.6,302.8" fill="#9dc8f7" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="305.2,240.4 348.4,326.8 271.6,302.8" fill="#338ced" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="271.6,302.8 348.4,326.8 242.8,389.2" fill="#2370cd" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="348.4,326.8 310,418 242.8,389.2" fill="#1b64be" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="310,418 209.2,451.6 242.8,389.2" fill="#1757ac" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="190,322 271.6,302.8 242.8,389.2" fill="#519ced" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="190,322 242.8,389.2 209.2,451.6" fill="#257de0" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="190,322 209.2,451.6 127.6,422.8" fill="#2370cd" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="103.6,355.6 190,322 127.6,422.8" fill="#338ced" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="420" y="286" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="124" font-weight="800" fill="#f0f6fc" text-anchor="start">rocks5</text>
+<text x="424" y="352" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="38" font-weight="500" fill="#c9d1d9" text-anchor="start">Fast, safe SOCKS5 proxy server in Rust</text>
+<rect x="424" y="396" width="326" height="48" rx="24" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<text x="587" y="428" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="600" fill="#c9d1d9" text-anchor="middle">SOCKS5 · SOCKS4a · HTTP</text>
+<rect x="764" y="396" width="241" height="48" rx="24" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<text x="884.5" y="428" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="600" fill="#c9d1d9" text-anchor="middle">accounts &amp; quotas</text>
+<rect x="1019" y="396" width="185" height="48" rx="24" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<text x="1111.5" y="428" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="600" fill="#c9d1d9" text-anchor="middle">live upgrades</text>
+<text x="424" y="516" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="600" fill="#58a6ff" text-anchor="start">58 Gbit/s on 10 streams · 0.32 s of CPU per GB · no unsafe code</text>
+</svg>

@@ -1,0 +1,25 @@
+[package]
+name = "rocks5-core"
+description = "The rocks5 proxy engine: SOCKS5, SOCKS4a and HTTP sessions with accounts, rules, limits and metering"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+categories.workspace = true
+keywords.workspace = true
+
+[dependencies]
+rocks5-proto.workspace = true
+rocks5-net.workspace = true
+tokio = { workspace = true, features = ["net", "time", "io-util", "sync", "rt", "macros"] }
+tracing.workspace = true
+
+[dev-dependencies]
+socket2.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "test-util"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[lints]
+workspace = true
