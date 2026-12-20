@@ -185,8 +185,10 @@ impl Cache {
     pub(crate) fn lookup(self: &Arc<Self>, name: &str) -> impl Future<Output = Answer> + Send + 'static {
         let name: Box<str> = name.trim_end_matches('.').to_ascii_lowercase().into();
         let this = self.clone();
-        let slot = self.slot(&name);
+        // "." and its like name nothing with an address. No resolver is ever asked for an empty name.
+        let slot = (!name.is_empty()).then(|| self.slot(&name));
         async move {
+            let Some(slot) = slot else { return Err(LookupError::NoSuchName) };
             // If whoever asked first goes away, the next one waiting takes over.
             slot.answer.get_or_init(|| this.fetch(&name, &slot.old)).await.answer.clone()
         }
@@ -293,6 +295,15 @@ mod tests {
         tokio::time::advance(Duration::from_secs(61)).await;
         cache.lookup("a.example").await.unwrap();
         assert_eq!(fake.asked.load(SeqCst), asked + 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_name_of_dots_only_is_nothing_to_ask_about() {
+        let (cache, fake) = cache(100);
+        for name in [".", "..", "..."] {
+            assert_eq!(cache.lookup(name).await, Err(LookupError::NoSuchName));
+        }
+        assert_eq!(fake.asked.load(SeqCst), 0);
     }
 
     #[tokio::test(start_paused = true)]
