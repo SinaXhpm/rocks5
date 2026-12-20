@@ -68,8 +68,8 @@ pub struct Journal {
     others: Vec<Log>,
     /// Held by the one process that may write the totals.
     owner: Option<File>,
-    /// For a process that does not: the state of the totals it has read.
-    read: Option<Stamp>,
+    /// For a process that does not: the version of the totals it has read.
+    read: Option<Version>,
 }
 
 /// Marks the state of a file: when it was changed, and how long it is. It is replaced each time, so on Unix its
@@ -83,6 +83,25 @@ pub(crate) fn stamp_of(path: &Path) -> Option<Stamp> {
     #[cfg(not(unix))]
     let number = 0;
     Some((meta.modified().ok()?, meta.len(), number))
+}
+
+/// Which totals a file holds. Every fold writes a new file, but the new one can get the number of the one before
+/// the last, and within the same tick of the clock its time and length too. The file's last line, a checksum,
+/// changes with every fold, so it has the last word.
+type Version = (Stamp, [u8; 16]);
+
+fn version_of(path: &Path) -> Option<Version> {
+    let mut file = private(OpenOptions::new().read(true)).open(path).ok()?;
+    let meta = file.metadata().ok()?;
+    #[cfg(unix)]
+    let number = std::os::unix::fs::MetadataExt::ino(&meta);
+    #[cfg(not(unix))]
+    let number = 0;
+    let mut tail = [0; 16];
+    let end = meta.len().min(16);
+    file.seek(SeekFrom::End(-(end as i64))).ok()?;
+    file.read_exact(&mut tail[..end as usize]).ok()?;
+    Some(((meta.modified().ok()?, meta.len(), number), tail))
 }
 
 #[derive(Debug)]
@@ -506,18 +525,27 @@ impl Journal {
             Ok(Log::all(dir)?.into_iter().filter(|run| *run != self.log.run).collect())
         };
         if self.read.is_some()
-            && self.read == stamp_of(&path)
+            && self.read == version_of(&path)
             && others(&self.dir)?.iter().eq(self.others.iter().map(|log| &log.run))
         {
-            // Only new lines. If a log is emptied now, its lines are in new totals, which we see next time.
-            for log in &mut self.others {
-                let news = log.news()?;
-                self.totals.change(|totals| news.iter().for_each(|entry| entry.apply(totals)));
+            // Only new lines. The totals are written before a log is emptied: if they are still the same
+            // afterwards, no line has gone from a log into them meanwhile, and none was missed.
+            let news: io::Result<Vec<_>> = self.others.iter_mut().map(Log::news).collect();
+            match news {
+                Ok(news) if version_of(&path) == self.read => {
+                    self.totals.change(|totals| news.iter().flatten().for_each(|entry| entry.apply(totals)));
+                    return Ok(());
+                }
+                // A fold came in between, so where the logs were read up to means nothing any more.
+                Ok(_) => {}
+                Err(e) => {
+                    self.read = None;
+                    return Err(e);
+                }
             }
-            return Ok(());
         }
         for _ in 0..10 {
-            let stamp = stamp_of(&path);
+            let version = version_of(&path);
             let (mut totals, seen) = Self::read_totals(&Self::totals_text(&self.dir)?)?;
             let mut logs = Vec::new();
             for run in Log::all(&self.dir)? {
@@ -532,9 +560,9 @@ impl Journal {
                 }
             }
             // The totals are written before a log is emptied. So if they are still the same, nothing was missed.
-            if stamp_of(&path) == stamp {
+            if version_of(&path) == version {
                 self.totals.change(|shown| *shown = totals);
-                (self.others, self.read) = (logs, stamp);
+                (self.others, self.read) = (logs, version);
                 return Ok(());
             }
         }
@@ -871,6 +899,24 @@ mod tests {
         assert_eq!(journal.total("user19999"), total(20, 20));
         drop(journal);
         assert_eq!(Journal::open(&folder.0).unwrap().total("user7"), total(20, 20));
+    }
+
+    #[test]
+    fn totals_with_the_old_number_time_and_length_are_still_new() {
+        let folder = Folder::new("version");
+        fs::create_dir_all(&folder.0).unwrap();
+        let path = folder.0.join(TOTALS);
+        fs::write(&path, "rocks5-usage 1\ntotal alice 1 0 0\naaaaaaaaaaaa\n").unwrap();
+        let before = version_of(&path).unwrap();
+        let time = fs::metadata(&path).unwrap().modified().unwrap();
+        // The same file, length and time, as a fast disk and a coarse clock can give: other totals all the same.
+        let file = OpenOptions::new().write(true).open(&path).unwrap();
+        (&file).write_all(b"rocks5-usage 1\ntotal alice 2 0 0\nbbbbbbbbbbbb\n").unwrap();
+        file.set_modified(time).unwrap();
+        drop(file);
+        let after = version_of(&path).unwrap();
+        assert_eq!(before.0, after.0);
+        assert_ne!(before, after);
     }
 
     #[test]

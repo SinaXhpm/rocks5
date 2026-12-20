@@ -471,7 +471,7 @@ behaviour. Until those are fixed, use macOS and Windows for trying rocks5 out, n
 
 ## Quality and tests
 
-- **229 tests**: the message formats, the engine, whole sessions over real sockets, and the program as people run
+- **231 tests**: the message formats, the engine, whole sessions over real sockets, and the program as people run
   it, with upgrades in the middle of traffic and crashes. GitHub Actions runs them on every push, and checks the
   oldest supported Rust, 1.95. All pass on Linux; see [Platforms](#platforms) for macOS and Windows.
 - **Fuzzing** of the message parsers, the HTTP proxy, whole sessions and the client ([`fuzz/`](fuzz)), also in
