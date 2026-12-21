@@ -3,7 +3,7 @@
 
 use std::future::pending;
 use std::io;
-use std::pin::Pin;
+use std::pin::{Pin, pin};
 use std::task::{Context, Poll};
 use std::time::{Duration, Instant};
 
@@ -27,7 +27,7 @@ async fn large_pieces_go_through_any_stream() {
     let (far, mut target) = tokio::io::duplex(1 << 20);
     tokio::spawn(async move {
         let (mut near, mut far) = (Any(near), Any(far));
-        relay(&mut near, &mut far, &Open, RelayOptions::default(), pending()).await
+        relay(&mut near, &mut far, &Open, RelayOptions::default(), pin!(pending())).await
     });
     let data: Vec<u8> = (0..TOTAL).map(|i| (i % 251) as u8).collect();
     let mut got = vec![0; TOTAL];
@@ -81,9 +81,9 @@ async fn data_does_not_get_stuck_in_a_stream_that_buffers() {
         let running = tokio::spawn(async move {
             let mut to = Any(Buffered { inner: inner_target, waiting: Vec::new() });
             if tcp_source {
-                relay(&mut { inner_client }, &mut to, &Open, RelayOptions::default(), pending()).await
+                relay(&mut { inner_client }, &mut to, &Open, RelayOptions::default(), pin!(pending())).await
             } else {
-                relay(&mut Any(inner_client), &mut to, &Open, RelayOptions::default(), pending()).await
+                relay(&mut Any(inner_client), &mut to, &Open, RelayOptions::default(), pin!(pending())).await
             }
         });
         for word in [&b"first"[..], b"second"] {
@@ -111,7 +111,9 @@ impl AsyncRead for Nested {
         let (mut a, _b) = tokio::io::duplex(10);
         let (mut c, _d) = tokio::io::duplex(10);
         let mut inside =
-            Box::pin(async move { relay(&mut a, &mut c, &Open, RelayOptions::default(), pending()).await });
+            Box::pin(
+                async move { relay(&mut a, &mut c, &Open, RelayOptions::default(), pin!(pending())).await },
+            );
         let _ = inside.as_mut().poll(cx);
         Pin::new(&mut self.inner).poll_read(cx, buf)
     }
@@ -139,7 +141,7 @@ async fn a_relay_inside_a_relay_does_not_crash() {
     let (mut target, mut inner_target) = tokio::io::duplex(1000);
     let running = tokio::spawn(async move {
         let mut nested = Nested { inner: inner_client };
-        relay(&mut nested, &mut inner_target, &Open, RelayOptions::default(), pending()).await
+        relay(&mut nested, &mut inner_target, &Open, RelayOptions::default(), pin!(pending())).await
     });
     client.write_all(b"hello").await.unwrap();
     let mut got = [0; 5];

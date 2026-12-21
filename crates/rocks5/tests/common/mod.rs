@@ -43,6 +43,7 @@ impl Place {
     }
 
     /// The numbers of the processes that were started in this folder to serve.
+    #[cfg(target_os = "linux")]
     fn servers(&self) -> Vec<String> {
         let is_ours = |entry: std::io::Result<std::fs::DirEntry>| {
             let entry = entry.ok()?;
@@ -52,6 +53,31 @@ impl Place {
             (here && serves).then(|| entry.file_name().to_string_lossy().into_owned())
         };
         std::fs::read_dir("/proc").map(|all| all.filter_map(is_ours).collect()).unwrap_or_default()
+    }
+
+    /// The same without /proc: `lsof` tells each program's folder, `ps` its words.
+    #[cfg(not(target_os = "linux"))]
+    fn servers(&self) -> Vec<String> {
+        let here = self.dir.canonicalize().unwrap();
+        let lsof =
+            Command::new("lsof").args(["-a", "-d", "cwd", "-c", "rocks5", "-F", "pn"]).output().unwrap();
+        let serves = |pid: &str| {
+            let words = Command::new("ps").args(["-o", "args=", "-p", pid]).output().unwrap().stdout;
+            String::from_utf8_lossy(&words).split_whitespace().any(|word| word == "serve")
+        };
+        let (mut found, mut pid) = (Vec::new(), None);
+        for line in String::from_utf8_lossy(&lsof.stdout).lines() {
+            if let Some(number) = line.strip_prefix('p') {
+                pid = Some(number.to_owned());
+            } else if let Some(folder) = line.strip_prefix('n')
+                && let Some(number) = pid.take()
+                && std::path::Path::new(folder) == here
+                && serves(&number)
+            {
+                found.push(number);
+            }
+        }
+        found
     }
 
     pub fn write(&self, more: &str) {

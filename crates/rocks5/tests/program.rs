@@ -403,6 +403,10 @@ async fn an_upgrade_drops_nobody_and_counts_everything() {
             while going.load(SeqCst) {
                 round_trip(&proxy, target, 3000).await.expect("a connection was lost");
                 total.fetch_add(3000, SeqCst);
+                // Elsewhere a closed connection keeps its port for 30 seconds, and there are fewer of them.
+                if !cfg!(target_os = "linux") {
+                    tokio::time::sleep(Duration::from_millis(20)).await;
+                }
             }
         });
     }

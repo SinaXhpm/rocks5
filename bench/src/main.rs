@@ -150,6 +150,13 @@ fn swallow(stream: &TcpStream, count: Option<(&AtomicU64, &AtomicBool)>) {
     }
 }
 
+/// Memory the machine could still give out, in bytes.
+fn available() -> f64 {
+    let text = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    let line = text.lines().find(|line| line.starts_with("MemAvailable:")).unwrap_or_default().to_owned();
+    line.split_whitespace().nth(1).and_then(|kb| kb.parse::<f64>().ok()).unwrap_or(0.0) * 1024.0
+}
+
 /// Memory of all TCP connections on this machine, both ends.
 fn tcp_memory() -> f64 {
     let text = std::fs::read_to_string("/proc/net/sockstat").unwrap_or_default();
@@ -357,7 +364,7 @@ impl Load {
     /// Downloads whose receivers are slower than the senders, so data piles up on the way.
     fn slow(&self, n: usize, time: Duration) {
         const SPEED: usize = 250_000;
-        let (before, kernel) = (self.memory(), tcp_memory());
+        let (before, kernel, free) = (self.memory(), tcp_memory(), available());
         let sessions: Vec<_> = (0..n).map(|_| self.session(POUR)).collect();
         let (total, going) = (AtomicU64::new(0), AtomicBool::new(true));
         scope(|s| {
@@ -380,11 +387,15 @@ impl Load {
             sleep(time);
             let bytes = (total.load(Relaxed) - moved) as f64;
             let (cpu, time, memory) = (self.cpu() - cpu, begin.elapsed().as_secs_f64(), self.memory());
-            let kernel = tcp_memory() - kernel;
+            let (kernel, used) = (tcp_memory() - kernel, free - available());
             going.store(false, Relaxed);
+            // "In all" is what the whole machine gave up: the server, the kernel's buffers and pipes, and this
+            // program's own connections. Minus the same without a proxy (`direct`), it is what the proxy costs.
             println!(
-                "{:>6.1} KB per session   {:>7.1} KB in the kernel   {:.3} CPU-s per GB, {:.2} Gbit/s in all",
+                "{:>6.1} KB per session   {:>7.1} KB in all   {:>7.1} KB in TCP buffers   {:.3} CPU-s per GB, \
+                 {:.2} Gbit/s in all",
                 (memory - before) / n as f64 / 1024.0,
+                used / n as f64 / 1024.0,
                 kernel / n as f64 / 1024.0,
                 cpu / (bytes / 1e9),
                 bytes * 8.0 / time / 1e9

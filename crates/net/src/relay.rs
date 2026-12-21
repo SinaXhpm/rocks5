@@ -167,56 +167,60 @@ pub struct Ended {
 
 /// Carries data both ways until both sides are done, something breaks, or `stop` completes.
 ///
-/// When one side finishes sending, the other is told, and can go on sending.
-pub async fn relay<C, T, G>(
-    client: &mut C,
-    target: &mut T,
-    gate: &G,
+/// When one side finishes sending, the other is told, and can go on sending. `stop` is pinned by the caller, as in
+/// `relay(client, target, gate, options, pin!(stop))`: a session lasts long, and so it is kept only once.
+pub fn relay<'a, C, T, G, S>(
+    client: &'a mut C,
+    target: &'a mut T,
+    gate: &'a G,
     options: RelayOptions,
-    stop: impl Future<Output = ()>,
-) -> Ended
+    mut stop: Pin<&'a mut S>,
+) -> impl Future<Output = Ended> + 'a
 where
     C: Stream + ?Sized,
     T: Stream + ?Sized,
     G: Gate + ?Sized,
+    S: Future<Output = ()> + ?Sized,
 {
+    // Taken apart here, so that the future does not keep the options as well as their parts.
     let RelayOptions { early, idle, half_closed, splice } = options;
     let mut up = Pump::new(Way::Up, gate, early, splice);
     let mut down = Pump::new(Way::Down, gate, Vec::new(), splice);
     let mut watch = Watch::default();
-    let mut stop = pin!(stop);
     // What had been moved when the relay last looked by itself.
     let mut looked_at = 0;
-    let why = poll_fn(|cx| {
-        loop {
-            if stop.as_mut().poll(cx).is_ready() {
-                return Poll::Ready(Why::Stopped);
+    async move {
+        let why = poll_fn(|cx| {
+            loop {
+                if stop.as_mut().poll(cx).is_ready() {
+                    return Poll::Ready(Why::Stopped);
+                }
+                if let Poll::Ready(Err(why)) = up.poll(cx, client, target) {
+                    return Poll::Ready(why);
+                }
+                if let Poll::Ready(Err(why)) = down.poll(cx, target, client) {
+                    return Poll::Ready(why);
+                }
+                let (period, why) = match (up.end, down.end) {
+                    (Some(up), Some(down)) => return Poll::Ready(up.or(down).unwrap_or(Why::Finished)),
+                    (None, None) => (idle, Why::Idle),
+                    _ => (Some(half_closed), Why::HalfClosed),
+                };
+                let moved = up.moved + down.moved;
+                if moved == looked_at {
+                    return if watch.poll(cx, moved, period) { Poll::Ready(why) } else { Poll::Pending };
+                }
+                let silence = period.map_or(LOOK_AGAIN, |period| period.min(LOOK_AGAIN));
+                if !watch.poll(cx, moved, Some(silence)) {
+                    return Poll::Pending;
+                }
+                (looked_at, up.look, down.look) = (moved, true, true);
             }
-            if let Poll::Ready(Err(why)) = up.poll(cx, client, target) {
-                return Poll::Ready(why);
-            }
-            if let Poll::Ready(Err(why)) = down.poll(cx, target, client) {
-                return Poll::Ready(why);
-            }
-            let (period, why) = match (up.end, down.end) {
-                (Some(up), Some(down)) => return Poll::Ready(up.or(down).unwrap_or(Why::Finished)),
-                (None, None) => (idle, Why::Idle),
-                _ => (Some(half_closed), Why::HalfClosed),
-            };
-            let moved = up.moved + down.moved;
-            if moved == looked_at {
-                return if watch.poll(cx, moved, period) { Poll::Ready(why) } else { Poll::Pending };
-            }
-            let silence = period.map_or(LOOK_AGAIN, |period| period.min(LOOK_AGAIN));
-            if !watch.poll(cx, moved, Some(silence)) {
-                return Poll::Pending;
-            }
-            (looked_at, up.look, down.look) = (moved, true, true);
-        }
-    })
-    .await;
-    let (up_done, down_done) = (up.end == Some(None), down.end == Some(None));
-    Ended { up: up.moved, down: down.moved, up_done, down_done, why }
+        })
+        .await;
+        let (up_done, down_done) = (up.end == Some(None), down.end == Some(None));
+        Ended { up: up.moved, down: down.moved, up_done, down_done, why }
+    }
 }
 
 /// Ends a connection so that the last bytes sent still arrive.
@@ -617,9 +621,17 @@ impl Watch {
     /// Whether a period has passed without `moved` changing. If not, wakes the task when to ask again.
     pub fn poll(&mut self, cx: &mut Context<'_>, moved: u64, period: Option<Duration>) -> bool {
         let Some(period) = period else { return false };
-        if self.timer.is_none() || self.period != period {
-            self.timer = Some(Box::pin(sleep(period)));
-            (self.period, self.seen) = (period, moved);
+        match &mut self.timer {
+            Some(_) if self.period == period => {}
+            // The same timer for the next period: a session that goes quiet switches often.
+            Some(timer) => {
+                timer.as_mut().reset(Instant::now() + period);
+                (self.period, self.seen) = (period, moved);
+            }
+            None => {
+                self.timer = Some(Box::pin(sleep(period)));
+                (self.period, self.seen) = (period, moved);
+            }
         }
         while let Some(timer) = &mut self.timer
             && timer.as_mut().poll(cx).is_ready()

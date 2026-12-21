@@ -6,7 +6,7 @@ mod common;
 use std::net::SocketAddr;
 use std::time::Duration;
 
-use common::{Proxy, Raw, Store, address, open_settings, request, udp_echo};
+use common::{Proxy, Raw, Store, address, open_settings, request, udp_echo, udp_socket};
 use rocks5_core::rules::{Action, Place, Rule};
 use rocks5_core::{Balance, BoxFuture, CacheOptions, End, Found, LookupError, Policy, Resolve};
 use rocks5_net::Why;
@@ -36,7 +36,7 @@ async fn receive(socket: &UdpSocket) -> Option<Vec<u8>> {
 }
 
 async fn socket(ip: &str, to: SocketAddr) -> UdpSocket {
-    let socket = UdpSocket::bind((ip, 0)).await.unwrap();
+    let socket = udp_socket((ip, 0)).await;
     socket.connect(to).await.unwrap();
     socket
 }

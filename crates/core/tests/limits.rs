@@ -486,7 +486,9 @@ async fn who_hangs_up_does_not_wait_in_the_queue_any_more() {
     tokio::time::sleep(Duration::from_millis(300)).await;
     assert!(proxy.engine.open() >= 8, "{} open", proxy.engine.open());
     for (i, client) in waiting.into_iter().enumerate() {
-        if i % 2 == 0 { client.cut_off() } else { drop(client) }
+        // Windows ends a connection gently even when the answer has not been read yet. That is a half-close,
+        // which may still want its answer, so there each one hangs up hard.
+        if i % 2 == 0 || cfg!(windows) { client.cut_off() } else { drop(client) }
     }
     let begin = Instant::now();
     while proxy.engine.open() > 0 {

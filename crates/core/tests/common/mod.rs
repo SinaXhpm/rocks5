@@ -367,9 +367,16 @@ where
     addr
 }
 
+/// A UDP socket that can send packets of any size: macOS sends 9 KB at most unless the buffer is larger.
+pub async fn udp_socket(addr: impl tokio::net::ToSocketAddrs) -> UdpSocket {
+    let socket = UdpSocket::bind(addr).await.unwrap();
+    let _ = socket2::SockRef::from(&socket).set_send_buffer_size(1 << 18);
+    socket
+}
+
 /// Sends every packet back to where it came from.
 pub async fn udp_echo() -> SocketAddr {
-    let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let socket = udp_socket("127.0.0.1:0").await;
     let addr = socket.local_addr().unwrap();
     tokio::spawn(async move {
         let mut buf = vec![0; 65_535];

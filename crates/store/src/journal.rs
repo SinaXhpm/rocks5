@@ -109,6 +109,8 @@ struct Log {
     run: u64,
     path: PathBuf,
     file: File,
+    /// For the log this process writes: its lock file. Only held, never read: locked for as long as it is open.
+    _alive: Option<File>,
     /// Up to where it has been read or written.
     end: u64,
     /// The last line that is in the totals.
@@ -223,13 +225,27 @@ impl Log {
         format!("usage-{run}.log")
     }
 
+    /// Opens a log to read, or with `new` starts one to write.
     fn open(dir: &Path, run: u64, new: bool) -> io::Result<Self> {
         let path = dir.join(Self::name(run));
-        let file = private(OpenOptions::new().read(true).append(true).create_new(new)).open(&path)?;
+        // Not to append: Windows cannot shorten a file that is open only for appending.
+        let file = private(OpenOptions::new().read(true).write(new).create_new(new)).open(&path)?;
+        let mut _alive = None;
         if new {
             belong_to(&file, dir);
+            // Others can tell by this lock that the log still grows. It has a file of its own, because on Windows
+            // a lock keeps others from reading as well.
+            let lock = private(OpenOptions::new().write(true).create_new(true)).open(Self::lock_of(&path))?;
+            belong_to(&lock, dir);
+            lock.lock()?;
+            _alive = Some(lock);
         }
-        Ok(Self { run, path, file, end: 0, line: 0, broken: None, finished: false })
+        Ok(Self { run, path, file, _alive, end: 0, line: 0, broken: None, finished: false })
+    }
+
+    /// The lock file that belongs to a log.
+    fn lock_of(path: &Path) -> PathBuf {
+        path.with_extension("lock")
     }
 
     /// All logs in a folder, in the order they were begun.
@@ -265,7 +281,13 @@ impl Log {
 
     /// Whether the process that wrote it is gone. From then on, no line is added any more.
     fn is_finished(&mut self) -> bool {
-        self.finished = self.finished || self.file.try_lock().is_ok();
+        self.finished = self.finished
+            || match private(OpenOptions::new().read(true)).open(Self::lock_of(&self.path)) {
+                Ok(lock) => lock.try_lock().is_ok(),
+                // Without a lock file, the log itself is locked, as builds before the first release did.
+                Err(e) if e.kind() == io::ErrorKind::NotFound => self.file.try_lock().is_ok(),
+                Err(_) => false,
+            };
         self.finished
     }
 
@@ -277,6 +299,7 @@ impl Log {
         }
         let text = entry.text(self.line + 1);
         self.end = self.file.metadata()?.len();
+        self.file.seek(SeekFrom::Start(self.end))?;
         let written = self.file.write_all(text.as_bytes()).and_then(|()| self.file.sync_data());
         if let Err(e) = written {
             // The same report will come again, so nothing of this one may stay.
@@ -410,8 +433,6 @@ impl Journal {
         // Newer than every other, even if the clock went back.
         let run = others.iter().map(|log| log.run + 1).fold(now, u64::max);
         let log = Log::open(&dir, run, true)?;
-        // Others can tell by this lock that the log still grows.
-        log.file.lock()?;
         shown.change(|shown| *shown = totals);
         let mut journal = Self { dir, totals: shown, log, others, owner: Some(owner), read: None };
         // If this fails, for example because the disk is full, the old logs stay and count as before. That is
@@ -611,7 +632,13 @@ impl Journal {
         replace(&self.dir.join(TOTALS), &(text + "\n" + &check + "\n"))?;
         self.log.file.set_len(0)?;
         self.log.end = 0;
-        self.others.retain(|log| !log.finished || fs::remove_file(&log.path).is_err());
+        self.others.retain(|log| {
+            let gone = log.finished && fs::remove_file(&log.path).is_ok();
+            if gone {
+                let _ = fs::remove_file(Log::lock_of(&log.path));
+            }
+            !gone
+        });
         Ok(())
     }
 }

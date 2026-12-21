@@ -344,6 +344,7 @@ dependencies = [
  "rocks5-core",
  "rocks5-net",
  "rocks5-proto",
+ "socket2",
  "tokio",
 ]
 

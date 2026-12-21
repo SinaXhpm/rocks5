@@ -3,7 +3,7 @@
 use std::fmt;
 use std::future::poll_fn;
 use std::net::{IpAddr, SocketAddr};
-use std::pin::Pin;
+use std::pin::{Pin, pin};
 use std::sync::Arc;
 use std::task::{Poll, ready};
 use std::time::{Duration, SystemTime};
@@ -11,7 +11,7 @@ use std::time::{Duration, SystemTime};
 use rocks5_net::{Ended, RelayOptions, Stream, Why, close_gently, cut_off, relay, with_buffer};
 use rocks5_proto::socks5::{Choice, Command, Greeting, LoginResult, Method, Reply, Status};
 use rocks5_proto::{Host, Malformed, Name, Parsed, Target, http, socks4, socks5};
-use tokio::io::{AsyncReadExt, AsyncWriteExt, Interest, ReadBuf};
+use tokio::io::{AsyncReadExt, AsyncWriteExt, ReadBuf};
 use tokio::sync::Notify;
 use tokio::time::{Instant, sleep, timeout};
 
@@ -252,11 +252,15 @@ async fn sent_away(engine: &Engine, place: &mut Option<Waiting>) {
 /// `waits` says that the client has said all it has to say. Then it may have finished sending, and wait for its
 /// answer.
 async fn hung_up<C: Stream>(client: &C, waits: bool) {
-    if let Some(tcp) = client.as_tcp()
-        && let Ok(ready) = tcp.ready(Interest::READABLE | Interest::ERROR).await
-        && (ready.is_error() || (ready.is_read_closed() && !waits))
-    {
-        return;
+    // A look, not a readiness flag: on Windows the flag can be left over from the last read, and a reset shows
+    // only as the end of what comes in.
+    if let Some(tcp) = client.as_tcp() {
+        match tcp.peek(&mut [0; 1]).await {
+            Err(_) => return,
+            Ok(0) if !waits => return,
+            // More to read, or a half-close of a client that still waits for its answer.
+            _ => {}
+        }
     }
     std::future::pending().await
 }
@@ -779,7 +783,7 @@ impl<'a> Context<'a> {
         seat: &Seat,
         early: Vec<u8>,
     ) -> Ended {
-        let ended = self.carry(client, &mut target, seat, early, seat.until_stopped()).await;
+        let ended = self.carry(client, &mut target, seat, early, pin!(seat.until_stopped())).await;
         Self::hang_up(client, target, &ended).await;
         ended
     }
@@ -795,12 +799,12 @@ impl<'a> Context<'a> {
     ) -> Ended {
         let done = Notify::new();
         let mut one = OneRequest::new(client, plain.rest, plain.to_head, &done);
-        let stop = async {
+        let stop = pin!(async {
             tokio::select! {
                 () = seat.until_stopped() => {}
                 () = done.notified() => {}
             }
-        };
+        });
         let mut ended = self.carry(&mut one, &mut target, seat, early, stop).await;
         if one.is_complete() {
             ended = Ended { up_done: true, down_done: true, why: Why::Finished, ..ended };
@@ -815,14 +819,14 @@ impl<'a> Context<'a> {
     }
 
     /// Not an `async fn`, because that would keep its arguments twice, for as long as the session lasts.
-    fn carry<C: Stream>(
+    fn carry<'s, C: Stream, S: Future<Output = ()>>(
         &self,
-        client: &mut C,
-        target: &mut Box<dyn Stream>,
-        seat: &Seat,
+        client: &'s mut C,
+        target: &'s mut Box<dyn Stream>,
+        seat: &'s Seat,
         early: Vec<u8>,
-        stop: impl Future<Output = ()>,
-    ) -> impl Future<Output = Ended> {
+        stop: Pin<&'s mut S>,
+    ) -> impl Future<Output = Ended> + 's {
         let options = RelayOptions {
             early,
             idle: self.set.idle,
@@ -1024,6 +1028,6 @@ mod tests {
         let client = tokio::net::TcpStream::connect(listener.local_addr().unwrap()).await.unwrap();
         let profile = Profile::default();
         let size = size_of_val(&engine.converse(client, "192.0.2.1:5".parse().unwrap(), &profile));
-        assert!(size <= 1400, "{size} bytes");
+        assert!(size <= 1200, "{size} bytes");
     }
 }

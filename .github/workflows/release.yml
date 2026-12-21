@@ -1,0 +1,75 @@
+name: release
+# A tag like v0.1.0 builds the program for every system and publishes it as a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+  # By hand, to try the builds out: everything but the publishing.
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, system: ubuntu-latest, how: lld }
+          - { target: aarch64-unknown-linux-musl, system: ubuntu-latest, how: lld }
+          - { target: x86_64-apple-darwin, system: macos-latest, how: cargo }
+          - { target: aarch64-apple-darwin, system: macos-latest, how: cargo }
+          - { target: x86_64-pc-windows-msvc, system: windows-latest, how: cargo }
+          - { target: x86_64-unknown-freebsd, system: ubuntu-latest, how: cross }
+    runs-on: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal -t ${{ matrix.target }} && rustup default stable
+      # Static Linux programs, linked with the linker that comes with Rust: no C toolchain for the target needed.
+      - if: matrix.how == 'lld'
+        run: cargo build --release --locked -p rocks5 --target ${{ matrix.target }}
+        env:
+          RUSTFLAGS: -C linker=rust-lld
+      - if: matrix.how == 'cargo'
+        run: cargo build --release --locked -p rocks5 --target ${{ matrix.target }}
+      - if: matrix.how == 'cross'
+        run: |
+          cargo install cross --locked
+          cross build --release --locked -p rocks5 --target ${{ matrix.target }}
+      - name: Pack
+        shell: bash
+        run: |
+          name=rocks5-${GITHUB_REF_NAME}-${{ matrix.target }}
+          mkdir -p "dist/$name"
+          bin=target/${{ matrix.target }}/release/rocks5
+          [ -f "$bin.exe" ] && bin=$bin.exe
+          cp "$bin" README.md LICENSE-MIT LICENSE-APACHE crates/rocks5/rocks5.example.toml "dist/$name/"
+          case ${{ matrix.target }} in *linux*) cp contrib/rocks5.service "dist/$name/";; esac
+          cd dist
+          if [ "${{ runner.os }}" = Windows ]; then 7z a -tzip "$name.zip" "$name" >/dev/null; else tar -czf "$name.tar.gz" "$name"; fi
+          rm -r "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum * > SHA256SUMS && cd ..
+          # The notes are the part of CHANGELOG.md under this version's heading.
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="$version" '/^## / { on = index($0, v) > 0; next } on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "rocks5 $GITHUB_REF_NAME" --notes-file notes.md

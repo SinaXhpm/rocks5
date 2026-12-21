@@ -78,6 +78,8 @@ async fn every_failure_says_where_it_is() {
 #[tokio::test]
 async fn udp_through_the_proxy() {
     let echo = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    // Some systems send packets of 9 KB at most unless the buffer is larger.
+    let _ = socket2::SockRef::from(&echo).set_send_buffer_size(1 << 18);
     let addr = echo.local_addr().unwrap();
     tokio::spawn(async move {
         let mut buf = vec![0; 65_535];

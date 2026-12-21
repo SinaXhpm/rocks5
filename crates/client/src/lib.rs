@@ -283,6 +283,11 @@ impl Proxy {
             relay.set_ip(self.addr.ip());
         }
         let socket = UdpSocket::bind(SocketAddr::new(control.local_addr()?.ip(), 0)).await?;
+        // macOS and the BSDs send packets of 9 KB at most unless the buffer is larger, and a packet can be 64 KB.
+        let socket_ref = socket2::SockRef::from(&socket);
+        if socket_ref.send_buffer_size().is_ok_and(|size| size < 2 * LARGEST) {
+            let _ = socket_ref.set_send_buffer_size(2 * LARGEST);
+        }
         socket.connect(relay).await?;
         Ok(Udp { control, socket })
     }
@@ -290,6 +295,8 @@ impl Proxy {
 
 /// The longest header in front of a packet.
 const HEADER: usize = UdpHeader::MAX;
+/// Room for the largest packet there is, header included.
+const LARGEST: usize = 64 * 1024;
 
 /// Sends and receives UDP packets through a proxy. It ends when this is dropped.
 #[derive(Debug)]
@@ -321,10 +328,13 @@ impl Udp {
     /// # Errors
     /// If the socket breaks.
     pub async fn recv_from(&self, buf: &mut [u8]) -> Result<(usize, Option<SocketAddr>), Error> {
-        let mut packet = vec![0; HEADER + buf.len()];
+        // Always room for the whole packet: Windows does not cut one that is too long, it gives an error and
+        // loses it.
+        let mut packet = Vec::with_capacity(LARGEST);
         loop {
-            let len = self.socket.recv(&mut packet).await?;
-            if let Ok((UdpHeader { fragment: 0, target }, data)) = UdpHeader::split(&packet[..len]) {
+            packet.clear();
+            self.socket.recv_buf(&mut packet).await?;
+            if let Ok((UdpHeader { fragment: 0, target }, data)) = UdpHeader::split(&packet) {
                 let n = data.len().min(buf.len());
                 buf[..n].copy_from_slice(&data[..n]);
                 return Ok((n, target.normalised().socket_addr()));

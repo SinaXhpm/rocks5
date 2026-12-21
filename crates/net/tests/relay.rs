@@ -2,6 +2,7 @@
 #![allow(missing_docs, clippy::unwrap_used, clippy::panic)]
 
 use std::future::pending;
+use std::pin::pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering::SeqCst};
 use std::time::{Duration, Instant};
@@ -28,9 +29,9 @@ async fn start<G: Gate + Send + Sync + 'static>(
     let running = tokio::spawn(async move {
         if generic {
             let mut boxed: Box<dyn Stream> = Box::new(Any(inner_target));
-            relay(&mut Any(inner_client), &mut boxed, &*gate, options, pending()).await
+            relay(&mut Any(inner_client), &mut boxed, &*gate, options, pin!(pending())).await
         } else {
-            relay(&mut inner_client, &mut inner_target, &*gate, options, pending()).await
+            relay(&mut inner_client, &mut inner_target, &*gate, options, pin!(pending())).await
         }
     });
     (client, target, running)
@@ -311,7 +312,8 @@ async fn an_answer_before_a_reset_still_arrives() {
         let ((mut client, mut inner_client), (mut target, mut inner_target)) = (pair().await, pair().await);
         let running = tokio::spawn(async move {
             let ended =
-                relay(&mut inner_client, &mut inner_target, &Open, RelayOptions::default(), pending()).await;
+                relay(&mut inner_client, &mut inner_target, &Open, RelayOptions::default(), pin!(pending()))
+                    .await;
             drop(inner_target);
             close_gently(&mut inner_client, Duration::from_secs(2)).await;
             ended
@@ -406,7 +408,7 @@ async fn little_waits_in_memory_for_a_slow_receiver() {
 async fn a_stop_signal_ends_an_idle_session() {
     let ((_client, mut inner_client), (_target, mut inner_target)) = (pair().await, pair().await);
     let stop = tokio::time::sleep(Duration::from_millis(50));
-    let ended = relay(&mut inner_client, &mut inner_target, &Open, RelayOptions::default(), stop).await;
+    let ended = relay(&mut inner_client, &mut inner_target, &Open, RelayOptions::default(), pin!(stop)).await;
     assert_eq!(ended, Ended { up: 0, down: 0, up_done: false, down_done: false, why: Why::Stopped });
 }
 

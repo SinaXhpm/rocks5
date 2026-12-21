@@ -391,7 +391,8 @@ mod tests {
             (read_date("9999-12-31"), Size::from_text("99999 TB")),
             (read_date("9999-12-31T23:59:59-12:00"), Some(Size(u64::MAX))),
             (read_date("1970-01-01"), Some(Size(0))),
-            (Some(SystemTime::UNIX_EPOCH + Duration::from_secs(1 << 40)), None),
+            // Past the year 10000, yet within what Windows can hold: about the year 19400.
+            (Some(SystemTime::UNIX_EPOCH + Duration::from_secs(1 << 39)), None),
             (Some(SystemTime::now()), None),
         ] {
             assert!(expires.is_some());
