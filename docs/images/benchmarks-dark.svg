@@ -1,78 +1,78 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="550" viewBox="0 0 960 550" role="img" aria-labelledby="title desc">
 <title id="title">Benchmarks: rocks5, fast-socks5 and hev-socks5-server</title>
-<desc id="desc">10 large streams at once (higher is better): rocks5 58 Gbit/s, fast-socks5 1.0.0 27 Gbit/s, hev-socks5-server 46 Gbit/s; One large stream (higher is better): rocks5 16 Gbit/s, fast-socks5 1.0.0 5 Gbit/s, hev-socks5-server 12 Gbit/s; Processor time per GB moved (lower is better): rocks5 0.32 s, fast-socks5 1.0.0 1.35 s, hev-socks5-server 0.56 s; A small message beside 40 large streams (lower is better): rocks5 1.3 ms, fast-socks5 1.0.0 3.0 ms, hev-socks5-server 0.9 ms; Memory per idle session (lower is better): rocks5 2.7 KB, fast-socks5 1.0.0 18.9 KB, hev-socks5-server 1.5 KB; UDP packets per second, 8 clients (higher is better): rocks5 85,000, fast-socks5 1.0.0 92,000, hev-socks5-server 122,000</desc>
+<desc id="desc">10 large streams at once (higher is better): rocks5 32.1 Gbit/s, fast-socks5 1.0.0 13.1 Gbit/s, hev-socks5-server 26.9 Gbit/s; Processor time per GB moved (lower is better): rocks5 0.67 s, fast-socks5 1.0.0 2.42 s, hev-socks5-server 0.89 s; Memory a slow client costs the machine (lower is better): rocks5 688 KB, fast-socks5 1.0.0 698 KB, hev-socks5-server 1,086 KB; A small message beside 10 large streams (lower is better): rocks5 2.2 ms, fast-socks5 1.0.0 4.0 ms, hev-socks5-server 1.7 ms; Memory per idle session (lower is better): rocks5 2.5 KB, fast-socks5 1.0.0 18.9 KB, hev-socks5-server 2.2 KB; UDP packets per second, 8 clients (higher is better): rocks5 40,400, fast-socks5 1.0.0 42,600, hev-socks5-server 50,000</desc>
 <text x="24" y="32" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#efefef" text-anchor="start">rocks5 compared with two other SOCKS5 servers</text>
-<text x="24" y="54" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">One laptop, loopback, median of 5 rounds. rocks5 and fast-socks5 checked a login; hev-socks5-server had none.</text>
+<text x="24" y="54" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">One laptop, 4 processor cores for each server, loopback, median of 5 rounds. rocks5 and fast-socks5 checked a login; hev-socks5-server had none.</text>
 <text x="24" y="100" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#efefef" text-anchor="start">10 large streams at once</text>
 <text x="24" y="119" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">higher is better</text>
 <path d="M161.5,132 V224" stroke="#474747" stroke-width="1"/>
 <text x="24" y="150.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">rocks5</text>
 <path d="M162,136 h204 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-204 z" fill="#338ced"/>
-<text x="378" y="150.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">58 Gbit/s</text>
+<text x="378" y="150.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">32.1 Gbit/s</text>
 <text x="24" y="180.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">fast-socks5 1.0.0</text>
-<path d="M162,166 h92.8276 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-92.8276 z" fill="#6e6e6e"/>
-<text x="266.828" y="180.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">27 Gbit/s</text>
+<path d="M162,166 h80.8847 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-80.8847 z" fill="#6e6e6e"/>
+<text x="254.885" y="180.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">13.1 Gbit/s</text>
 <text x="24" y="210.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">hev-socks5-server</text>
-<path d="M162,196 h160.966 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-160.966 z" fill="#6e6e6e"/>
-<text x="334.966" y="210.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">46 Gbit/s</text>
-<text x="498" y="100" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#efefef" text-anchor="start">One large stream</text>
-<text x="498" y="119" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">higher is better</text>
+<path d="M162,196 h170.305 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-170.305 z" fill="#6e6e6e"/>
+<text x="344.305" y="210.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">26.9 Gbit/s</text>
+<text x="498" y="100" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#efefef" text-anchor="start">Processor time per GB moved</text>
+<text x="498" y="119" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">lower is better</text>
 <path d="M635.5,132 V224" stroke="#474747" stroke-width="1"/>
 <text x="498" y="150.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">rocks5</text>
-<path d="M636,136 h204 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-204 z" fill="#338ced"/>
-<text x="852" y="150.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">16 Gbit/s</text>
+<path d="M636,136 h53.5868 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-53.5868 z" fill="#338ced"/>
+<text x="701.587" y="150.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">0.67 s</text>
 <text x="498" y="180.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">fast-socks5 1.0.0</text>
-<path d="M636,166 h61 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-61 z" fill="#6e6e6e"/>
-<text x="709" y="180.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">5 Gbit/s</text>
+<path d="M636,166 h204 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-204 z" fill="#6e6e6e"/>
+<text x="852" y="180.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">2.42 s</text>
 <text x="498" y="210.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">hev-socks5-server</text>
-<path d="M636,196 h152 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-152 z" fill="#6e6e6e"/>
-<text x="800" y="210.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">12 Gbit/s</text>
-<text x="24" y="258" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#efefef" text-anchor="start">Processor time per GB moved</text>
+<path d="M636,196 h72.4959 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-72.4959 z" fill="#6e6e6e"/>
+<text x="720.496" y="210.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">0.89 s</text>
+<text x="24" y="258" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#efefef" text-anchor="start">Memory a slow client costs the machine</text>
 <text x="24" y="277" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">lower is better</text>
 <path d="M161.5,290 V382" stroke="#474747" stroke-width="1"/>
 <text x="24" y="308.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">rocks5</text>
-<path d="M162,294 h45.3037 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-45.3037 z" fill="#338ced"/>
-<text x="219.304" y="308.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">0.32 s</text>
+<path d="M162,294 h127.772 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-127.772 z" fill="#338ced"/>
+<text x="301.772" y="308.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">688 KB</text>
 <text x="24" y="338.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">fast-socks5 1.0.0</text>
-<path d="M162,324 h204 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-204 z" fill="#6e6e6e"/>
-<text x="378" y="338.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">1.35 s</text>
+<path d="M162,324 h129.687 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-129.687 z" fill="#6e6e6e"/>
+<text x="303.687" y="338.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">698 KB</text>
 <text x="24" y="368.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">hev-socks5-server</text>
-<path d="M162,354 h82.2815 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-82.2815 z" fill="#6e6e6e"/>
-<text x="256.281" y="368.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">0.56 s</text>
-<text x="498" y="258" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#efefef" text-anchor="start">A small message beside 40 large streams</text>
+<path d="M162,354 h204 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-204 z" fill="#6e6e6e"/>
+<text x="378" y="368.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">1,086 KB</text>
+<text x="498" y="258" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#efefef" text-anchor="start">A small message beside 10 large streams</text>
 <text x="498" y="277" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">lower is better</text>
 <path d="M635.5,290 V382" stroke="#474747" stroke-width="1"/>
 <text x="498" y="308.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">rocks5</text>
-<path d="M636,294 h86.1333 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-86.1333 z" fill="#338ced"/>
-<text x="734.133" y="308.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">1.3 ms</text>
+<path d="M636,294 h110.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-110.4 z" fill="#338ced"/>
+<text x="758.4" y="308.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">2.2 ms</text>
 <text x="498" y="338.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">fast-socks5 1.0.0</text>
 <path d="M636,324 h204 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-204 z" fill="#6e6e6e"/>
-<text x="852" y="338.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">3.0 ms</text>
+<text x="852" y="338.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">4.0 ms</text>
 <text x="498" y="368.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">hev-socks5-server</text>
-<path d="M636,354 h58.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-58.4 z" fill="#6e6e6e"/>
-<text x="706.4" y="368.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">0.9 ms</text>
+<path d="M636,354 h84.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-84.4 z" fill="#6e6e6e"/>
+<text x="732.4" y="368.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">1.7 ms</text>
 <text x="24" y="416" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#efefef" text-anchor="start">Memory per idle session</text>
 <text x="24" y="435" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">lower is better</text>
 <path d="M161.5,448 V540" stroke="#474747" stroke-width="1"/>
 <text x="24" y="466.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">rocks5</text>
-<path d="M162,452 h25.7143 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-25.7143 z" fill="#338ced"/>
-<text x="199.714" y="466.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">2.7 KB</text>
+<path d="M162,452 h23.5132 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-23.5132 z" fill="#338ced"/>
+<text x="197.513" y="466.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">2.5 KB</text>
 <text x="24" y="496.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">fast-socks5 1.0.0</text>
 <path d="M162,482 h204 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-204 z" fill="#6e6e6e"/>
 <text x="378" y="496.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">18.9 KB</text>
 <text x="24" y="526.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">hev-socks5-server</text>
-<path d="M162,512 h12.5079 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-12.5079 z" fill="#6e6e6e"/>
-<text x="186.508" y="526.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">1.5 KB</text>
+<path d="M162,512 h20.2116 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-20.2116 z" fill="#6e6e6e"/>
+<text x="194.212" y="526.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">2.2 KB</text>
 <text x="498" y="416" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#efefef" text-anchor="start">UDP packets per second, 8 clients</text>
 <text x="498" y="435" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9c9c9c" text-anchor="start">higher is better</text>
 <path d="M635.5,448 V540" stroke="#474747" stroke-width="1"/>
 <text x="498" y="466.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">rocks5</text>
-<path d="M636,452 h140.918 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-140.918 z" fill="#338ced"/>
-<text x="788.918" y="466.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">85,000</text>
+<path d="M636,452 h164.064 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-164.064 z" fill="#338ced"/>
+<text x="812.064" y="466.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#efefef" text-anchor="start">40,400</text>
 <text x="498" y="496.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">fast-socks5 1.0.0</text>
-<path d="M636,482 h152.852 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-152.852 z" fill="#6e6e6e"/>
-<text x="800.852" y="496.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">92,000</text>
+<path d="M636,482 h173.216 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-173.216 z" fill="#6e6e6e"/>
+<text x="821.216" y="496.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">42,600</text>
 <text x="498" y="526.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">hev-socks5-server</text>
 <path d="M636,512 h204 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-204 z" fill="#6e6e6e"/>
-<text x="852" y="526.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">122,000</text>
+<text x="852" y="526.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#efefef" text-anchor="start">50,000</text>
 </svg>

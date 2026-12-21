@@ -25,8 +25,8 @@
   <a href="#faq">FAQ</a>
 </p>
 
-**rocks5** is a SOCKS5 proxy server for Linux servers, with [experimental support](#platforms) for macOS,
-FreeBSD and Windows. Point any app that can use a proxy at it: a web browser, Telegram, curl, git, a game. rocks5 checks the login, applies your rules, moves the data
+**rocks5** is a SOCKS5 proxy server for Linux, macOS, Windows and FreeBSD. Point any app that can use a proxy
+at it: a web browser, Telegram, curl, git, a game. rocks5 checks the login, applies your rules, moves the data
 and counts every byte. Each user can have their own password, quota, speed and end date.
 
 <picture>
@@ -36,8 +36,9 @@ and counts every byte. Each user can have their own password, quota, speed and e
 
 ## Why rocks5?
 
-- **Fast.** On Linux, large transfers go through the kernel without being copied. 58 Gbit/s over ten streams in
-  [our benchmark](#benchmarks), with a third of a second of processor time per gigabyte.
+- **Fast.** On Linux, large transfers go through the kernel without being copied. In
+  [our benchmark](#benchmarks): 32 Gbit/s over ten streams on 4 processor cores, at 0.67 s of processor time per
+  gigabyte.
 - **Safe by default.** Public addresses need a login. Clients cannot reach your private network or the server
   itself, and cannot send mail spam. Password guessing gets slow. No `unsafe` code, and every parser is fuzzed.
 - **Accounts with limits.** Each user can have a traffic quota, a download and an upload speed, a number of
@@ -49,7 +50,22 @@ and counts every byte. Each user can have their own password, quota, speed and e
 
 ## Quick start
 
-**1. Install.** You need [Rust](https://rustup.rs) 1.95 or newer. No C compiler is needed.
+**1. Install.** Download the program for your system from the [latest release](https://github.com/SinaXhpm/rocks5/releases/latest) and unpack it. On
+Linux, for example:
+
+```sh
+curl -L https://github.com/SinaXhpm/rocks5/releases/latest/download/rocks5-x86_64-unknown-linux-musl.tar.gz | tar -xz
+sudo install -m 755 rocks5-x86_64-unknown-linux-musl/rocks5 /usr/local/bin/
+```
+
+| System | File |
+|---|---|
+| Linux on x86_64 or ARM64, any distribution | `rocks5-x86_64-unknown-linux-musl.tar.gz`, `rocks5-aarch64-unknown-linux-musl.tar.gz` |
+| macOS on Apple silicon or Intel | `rocks5-aarch64-apple-darwin.tar.gz`, `rocks5-x86_64-apple-darwin.tar.gz` |
+| Windows | `rocks5-x86_64-pc-windows-msvc.zip` |
+| FreeBSD | `rocks5-x86_64-unknown-freebsd.tar.gz` |
+
+Or build it with [Rust](https://rustup.rs) 1.95 or newer. No C compiler is needed.
 
 ```sh
 cargo install --locked --git https://github.com/SinaXhpm/rocks5 rocks5
@@ -86,10 +102,10 @@ rocks5 test 127.0.0.1:1080 --login alice:PASSWORD
 
 ## Run it as a service (systemd)
 
-On a Linux server, rocks5 runs as its own user, with its settings in `/etc/rocks5`:
+On a Linux server, rocks5 runs as its own user, with its settings in `/etc/rocks5`. With the program in
+`/usr/local/bin`, as in step 1:
 
 ```sh
-sudo install -m 755 ~/.cargo/bin/rocks5 /usr/local/bin/
 sudo useradd --system --user-group rocks5
 sudo install -d -g rocks5 -m 750 /etc/rocks5
 sudo sh -c 'cd /etc/rocks5 && rocks5 init alice'
@@ -101,10 +117,11 @@ Open `/etc/rocks5/rocks5.toml` and add this line right below `version = 1`:
 state = "/var/lib/rocks5"
 ```
 
-Then install the [unit file](contrib/rocks5.service) and start the service:
+Then install the unit file, which comes with the Linux download and is also in [contrib/](contrib/rocks5.service),
+and start the service:
 
 ```sh
-sudo cp contrib/rocks5.service /etc/systemd/system/
+sudo cp rocks5-x86_64-unknown-linux-musl/rocks5.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now rocks5
 ```
@@ -134,28 +151,40 @@ what the server is doing.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks-dark.svg">
-  <img src="docs/images/benchmarks-light.svg" alt="Bar charts. rocks5 moves 58 Gbit/s over ten streams (fast-socks5 27, hev-socks5-server 46), 16 Gbit/s over one stream (5 and 12), and needs 0.32 s of processor time per GB (1.35 and 0.56). hev-socks5-server is better for a small message beside large streams (0.9 ms against 1.3 ms), memory per idle session (1.5 KB against 2.7 KB) and UDP packets per second (122,000 against 85,000).">
+  <img src="docs/images/benchmarks-light.svg" alt="Bar charts. rocks5 moves 32 Gbit/s over ten streams (fast-socks5 13, hev-socks5-server 27), needs 0.67 s of processor time per GB (2.42 and 0.89), and a slow client costs the machine 688 KB (698 and 1,086). hev-socks5-server is better for a small message beside large streams (1.7 ms against 2.2 ms), memory per idle session (2.2 KB against 2.5 KB) and UDP packets per second (50,000 against 40,400).">
 </picture>
 
 | | rocks5 | fast-socks5 1.0.0 | hev-socks5-server |
 |---|---|---|---|
-| Ten large streams at once | **58 Gbit/s** | 27 Gbit/s | 46 Gbit/s |
-| One large stream | **16 Gbit/s** | 5 Gbit/s | 12 Gbit/s |
-| Processor time per GB moved | **0.32 s** | 1.35 s | 0.56 s |
-| Processor time per new session | **0.26 ms** | 0.29 ms | 0.41 ms |
-| A small message beside 40 large streams | 1.3 ms | 3.0 ms | **0.9 ms** |
-| Small messages back and forth, 64 sessions | 38,000 per second | 36,000 | **72,000** |
-| UDP packets back and forth, 8 clients | 85,000 per second | 92,000 | **122,000** |
-| Memory per idle session | 2.7 KB | 18.9 KB | **1.5 KB** |
-| Memory per session with a slow client | 23 KB | 19 KB | **3.5 KB** |
+| Ten large streams at once | **32 Gbit/s** | 13 Gbit/s | 27 Gbit/s |
+| One large stream | **11.5 Gbit/s** | 4.0 Gbit/s | 9.1 Gbit/s |
+| Processor time per GB moved, ten streams | **0.67 s** | 2.42 s | 0.89 s |
+| New sessions per second | **3,112** | 1,954 | 2,856 |
+| Processor time per new session | **0.58 ms** | 0.74 ms | 0.78 ms |
+| Small messages back and forth, 64 sessions | 11,900 per second | **12,900** | 10,300 |
+| UDP packets back and forth, 8 clients | 40,400 per second | 42,600 | **50,000** |
+| A small message beside 10 large streams, median | 2.2 ms | 4.0 ms | **1.7 ms** |
+| The same, the slowest 1% | 41 ms | **25 ms** | 33 ms |
+| Memory per idle session | 2.5 KB | 18.9 KB | **2.2 KB** |
+| Memory a slow client costs the machine | **688 KB** | 698 KB | 1,086 KB |
+| Of that, in the server program itself | 20.6 KB | 18.9 KB | **3.2 KB** |
 
-**How we measured.** One laptop with 8 threads, Linux in a virtual machine, everything over loopback. Each
-number is the median of five rounds, and in each round the servers ran one after the other. rocks5 ran with a
-login, a quota and its traffic journal on. fast-socks5 1.0.0 ran as a small server on its library, with a login.
-hev-socks5-server ran without a login. Other machines give other numbers.
+**How we measured.** One laptop with 8 threads, Linux in a virtual machine, everything over loopback. Each server
+got 4 of the threads and the load generator the other 4, so that they do not get in each other's way;
+hev-socks5-server was set to 4 workers to match. Each number is the median of five rounds, and in each round the
+servers ran one after the other. Other programs kept the laptop busy at the same time, so all numbers are lower
+than on a quiet machine; because the servers took turns, the comparison stays fair. rocks5 ran with a login, a
+quota and its traffic journal on. fast-socks5 1.0.0 ran as a small server on its library, with a login.
+hev-socks5-server ran without a login.
+
+**Memory a slow client costs** is what the whole machine gave up for 500 downloads read at 250 KB/s, minus the
+same downloads without a proxy: the server program, and the kernel's buffers and pipes for its connections.
+Counting only the program's own memory would favour servers that keep waiting data in the kernel.
 
 **Where others are better.** hev-socks5-server is a smaller program in C, without accounts, quotas or rules. It
-needs less memory per session, and it moves more small messages and UDP packets per second.
+moves more UDP packets per second, needs a little less memory per idle session, and passes a small message beside
+heavy streams a little sooner. fast-socks5 moves slightly more small messages, and its slowest ones beside heavy
+streams were the least slow.
 
 **Run it yourself.** The load generator is in [`bench/`](bench/src/main.rs) and works with any SOCKS5 server. It
 runs its own target on loopback, so for rocks5 add `[protect]` with `private = false` to a test configuration.
@@ -165,7 +194,9 @@ cargo run --release -p rocks5-bench -- 127.0.0.1:1080 "$(pgrep -x rocks5)" --log
 ```
 
 Modes: `down` and `up` (streams at full speed), `open` (new sessions), `idle`, `ping` (small messages), `mixed`
-(small messages beside large streams), `slow` (clients that read at 250 KB/s, like phones) and `udp`.
+(small messages beside large streams), `slow` (clients that read at 250 KB/s, like phones) and `udp`. With
+`direct` in place of the proxy's address, it measures the same load without a proxy. Give the server and the load
+generator their own processor cores, for example with `taskset`, or they get in each other's way.
 
 ## User accounts
 
@@ -456,24 +487,23 @@ cargo run --release -p rocks5-core --example open_proxy -- 127.0.0.1:1080
 
 ## Platforms
 
-| | Linux | macOS, FreeBSD | Windows |
-|---|---|---|---|
-| Status | **main system, fully tested** | experimental | experimental |
-| SOCKS5, SOCKS4a, HTTP, UDP, accounts, rules | yes | yes | yes |
-| Zero-copy relay | yes | no | no |
-| `status`, `reload`, `upgrade` | yes | yes | no: restart instead |
-| systemd unit | yes | | |
+| | Linux | macOS | Windows | FreeBSD |
+|---|---|---|---|---|
+| Ready-made program | x86_64, ARM64 | Apple silicon, Intel | x86_64 | x86_64 |
+| Tests on every change | yes | yes | yes | compiler checks only |
+| SOCKS5, SOCKS4a, HTTP, UDP, accounts, rules | yes | yes | yes | yes |
+| Zero-copy relay | yes | no | no | no |
+| `status`, `reload`, `upgrade` | yes | yes | no: restart instead | yes |
+| systemd unit | yes | | | |
 
-Every push is built and checked with Clippy on Linux, macOS, Windows and FreeBSD, and the tests run on Linux,
-macOS and Windows. On Linux all of them pass. On macOS and Windows a few still fail: UDP packets above the
-system's size limit, file locking in the traffic journal on Windows, and tests that assume Linux's network
-behaviour. Until those are fixed, use macOS and Windows for trying rocks5 out, not for production.
+Linux is the main system. FreeBSD is built and checked by the compiler on every change, but its tests have not
+run on a real FreeBSD system yet.
 
 ## Quality and tests
 
 - **231 tests**: the message formats, the engine, whole sessions over real sockets, and the program as people run
-  it, with upgrades in the middle of traffic and crashes. GitHub Actions runs them on every push, and checks the
-  oldest supported Rust, 1.95. All pass on Linux; see [Platforms](#platforms) for macOS and Windows.
+  it, with upgrades in the middle of traffic and crashes. GitHub Actions runs them on Linux, macOS and Windows
+  for every change, and checks the oldest supported Rust, 1.95.
 - **Fuzzing** of the message parsers, the HTTP proxy, whole sessions and the client ([`fuzz/`](fuzz)), also in
   every CI run.
 - **A soak test** against the real program: a minute of mixed load with broken clients. In our run it carried
@@ -533,7 +563,7 @@ a single address for one user or group.
 ### How many connections can one server handle?
 
 As many as the system allows, at most 50,000 by default (`limits.connections`). An idle session needs about
-2.7 KB of memory, so memory is rarely the limit. File handles and bandwidth usually are.
+2.5 KB of memory, so memory is rarely the limit. File handles and bandwidth usually are.
 
 ### How do I see who is connected?
 
