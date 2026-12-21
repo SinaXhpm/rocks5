@@ -39,7 +39,8 @@ jobs:
       - name: Pack
         shell: bash
         run: |
-          name=rocks5-${GITHUB_REF_NAME}-${{ matrix.target }}
+          # Without the version, so that .../releases/latest/download/<file> always works.
+          name=rocks5-${{ matrix.target }}
           mkdir -p "dist/$name"
           bin=target/${{ matrix.target }}/release/rocks5
           [ -f "$bin.exe" ] && bin=$bin.exe

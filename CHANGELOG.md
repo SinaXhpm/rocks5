@@ -20,12 +20,12 @@ The first release of rocks5, a fast, safe SOCKS5 proxy server written in Rust.
 
 | System | File |
 |---|---|
-| Linux x86_64, static | `rocks5-v0.1.0-x86_64-unknown-linux-musl.tar.gz` |
-| Linux ARM64, static | `rocks5-v0.1.0-aarch64-unknown-linux-musl.tar.gz` |
-| macOS, Apple silicon | `rocks5-v0.1.0-aarch64-apple-darwin.tar.gz` |
-| macOS, Intel | `rocks5-v0.1.0-x86_64-apple-darwin.tar.gz` |
-| Windows x86_64 | `rocks5-v0.1.0-x86_64-pc-windows-msvc.zip` |
-| FreeBSD x86_64 | `rocks5-v0.1.0-x86_64-unknown-freebsd.tar.gz` |
+| Linux x86_64, static | `rocks5-x86_64-unknown-linux-musl.tar.gz` |
+| Linux ARM64, static | `rocks5-aarch64-unknown-linux-musl.tar.gz` |
+| macOS, Apple silicon | `rocks5-aarch64-apple-darwin.tar.gz` |
+| macOS, Intel | `rocks5-x86_64-apple-darwin.tar.gz` |
+| Windows x86_64 | `rocks5-x86_64-pc-windows-msvc.zip` |
+| FreeBSD x86_64 | `rocks5-x86_64-unknown-freebsd.tar.gz` |
 
 `SHA256SUMS` lists the checksum of every file. The tests run on Linux, macOS and Windows for every change.
 FreeBSD is built and checked by the compiler, but has not been tested on a real FreeBSD system yet.

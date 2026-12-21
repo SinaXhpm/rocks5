@@ -429,9 +429,12 @@ async fn an_upgrade_drops_nobody_and_counts_everything() {
         assert!(place.run("upgrade").contains("has taken over"));
         tokio::time::sleep(Duration::from_millis(1200)).await;
     }
-    // The old server's traffic is known to the new one.
+    // The old server's traffic is known to the new one. Its status lists accounts with an open session, so one
+    // stays open meanwhile: the long sessions are all in the older servers.
     tokio::time::sleep(Duration::from_secs(5)).await;
+    let held = place.proxy(&alice).connect(target).await.unwrap();
     let status = place.run("status");
+    drop(held);
     going.store(false, SeqCst);
     while let Some(done) = work.join_next().await {
         done.unwrap();
