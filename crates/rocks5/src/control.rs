@@ -62,7 +62,9 @@ impl Control {
         if !instead && UnixStream::connect(path).is_ok() {
             return Err(io::Error::new(io::ErrorKind::AddrInUse, "another server answers there"));
         }
-        let new = path.with_extension("new");
+        // A name of its own: when several new servers start at once, none may take another's file away. The one
+        // that takes over renames its file to `path`, which would otherwise lead to a server that has given up.
+        let new = path.with_extension(format!("new-{}", std::process::id()));
         // One that a crash has left behind.
         let _ = std::fs::remove_file(&new);
         let listener = UnixListener::bind(&new)?;

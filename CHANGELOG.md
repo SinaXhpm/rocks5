@@ -37,5 +37,7 @@ FreeBSD is built and checked by the compiler, but has not been tested on a real 
   large UDP packets whole.
 - macOS: the client library sends UDP packets of any size, not only up to 9 KB.
 - A host name of only dots reached the resolver as an empty name. The fuzzer found it.
+- Several upgrades at once could leave the control socket leading to a server that had given up, so that
+  `rocks5 status` and the other commands no longer reached the running one. A slow macOS test machine found it.
 - During an upgrade, the old process could miss a line of the new one's traffic for a moment.
 - An idle session needs 176 bytes less: the relay keeps its stop signal and its settings only once.
